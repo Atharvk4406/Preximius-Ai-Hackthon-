@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniAgent AI — Autonomous Copilot Engine</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="theme-neon">
+
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="logo-area">
+            <div class="logo-icon">
+                <i class="fa-solid fa-robot pulse-glow"></i>
+            </div>
+            <div class="logo-text">
+                <h1>OmniAgent <span class="badge-tag">COPILOT ENGINE</span></h1>
+                <p>Autonomous AI Assistant with Tool Execution · Pleximus Hackathon Edition</p>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <!-- Theme Selector -->
+            <div class="theme-selector-wrapper">
+                <i class="fa-solid fa-palette"></i>
+                <select id="themeSelector" onchange="changeTheme(this.value)">
+                    <option value="neon" selected>⚡ Neon Cyberpunk</option>
+                    <option value="emerald">🟢 Emerald Matrix</option>
+                    <option value="sunset">🌅 Sunset Synthwave</option>
+                    <option value="space">🌌 Deep Space</option>
+                    <option value="obsidian">💎 Glass Obsidian</option>
+                </select>
+            </div>
+
+            <!-- API Key Credentials Button -->
+            <button class="btn-secondary" onclick="openKeyModal()">
+                <i class="fa-solid fa-key"></i>
+                <span id="keyStatusBadge">API Key: Set</span>
+            </button>
+
+            <!-- Tool Sandbox Modal Trigger -->
+            <button class="btn-primary" onclick="openSandboxModal()">
+                <i class="fa-solid fa-toolbox"></i> Tool Sandbox
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main class="app-container">
+        <!-- Left Panel: Chat Interface -->
+        <section class="chat-section glass-card">
+            <div class="section-header">
+                <div class="header-title">
+                    <i class="fa-solid fa-comments"></i>
+                    <h2>Agent Chat Session</h2>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon-subtle" onclick="clearChatFeed()" title="Clear Chat History">
+                        <i class="fa-solid fa-trash-can"></i> Clear
+                    </button>
+                    <div class="status-indicator">
+                        <span class="dot online"></span>
+                        <span id="agentStatusText">Copilot Ready (14 Tools Active)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preset Prompt Pills -->
+            <div class="prompt-presets">
+                <span class="preset-label"><i class="fa-solid fa-bolt"></i> Quick Prompts:</span>
+                <div class="presets-scroll">
+                    <button class="preset-pill highlight-pill" onclick="sendPresetPrompt('What is the weather in London?')">🌤️ Weather in London</button>
+                    <button class="preset-pill highlight-pill" onclick="sendPresetPrompt('Calculate sqrt(144) * 15 + pow(2, 5)')">🧮 Math: sqrt(144) * 15</button>
+                    <button class="preset-pill highlight-pill" onclick="sendPresetPrompt('Convert 100 USD to INR')">💱 Convert 100 USD to INR</button>
+                    <button class="preset-pill highlight-pill" onclick="sendPresetPrompt('RAG: What are the brief requirements?')">📚 RAG: Hackathon Brief</button>
+                    <button class="preset-pill" onclick="sendPresetPrompt('ML Ensemble: Predict sentiment of \'OmniAgent is incredible\'')">🤖 ML: Sentiment Ensemble</button>
+                    <button class="preset-pill" onclick="sendPresetPrompt('Logic: Evaluate rules with default facts')">🧠 Logic: Rule Inference</button>
+                    <button class="preset-pill" onclick="sendPresetPrompt('Who is Alan Turing?')">📖 Lookup: Alan Turing</button>
+                    <button class="preset-pill" onclick="sendPresetPrompt('What is the weather in Tokyo?')">🌤️ Weather in Tokyo</button>
+                    <button class="preset-pill" onclick="sendPresetPrompt('Calculate 15% of 850')">🧮 15% of 850</button>
+                    <button class="preset-pill" onclick="sendPresetPrompt('Convert 50 EUR to USD')">💱 Convert 50 EUR to USD</button>
+                    <button class="preset-pill" onclick="sendPresetPrompt('tell me differnt github commands')">🐙 Git Commands Guide</button>
+                    <button class="preset-pill" onclick="sendPresetPrompt('Check GitHub repo torvalds/linux')">🔍 GitHub: torvalds/linux</button>
+                </div>
+            </div>
+
+            <!-- Chat Message Feed -->
+            <div id="chatFeed" class="chat-feed">
+                <!-- Welcome Message -->
+                <div class="chat-message agent-message">
+                    <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="message-content">
+                        <div class="sender-name">OmniAgent AI <span class="badge-role">Autonomous Assistant</span></div>
+                        <p>Welcome! I am <strong>OmniAgent AI</strong>, your autonomous tool-calling AI Agent. I can hold natural conversations and take real actions by executing tools — do math calculations, check live weather, convert currencies, search vector knowledge bases (RAG), classify with ML ensembles, run symbolic logic deduction, look up Wikipedia, and more.</p>
+                        
+                        <div class="tools-grid-mini">
+                            <span class="tool-tag"><i class="fa-solid fa-calculator"></i> Math Calculator</span>
+                            <span class="tool-tag"><i class="fa-solid fa-cloud-sun"></i> Live Weather API</span>
+                            <span class="tool-tag"><i class="fa-solid fa-money-bill-transfer"></i> Currency Converter</span>
+                            <span class="tool-tag"><i class="fa-solid fa-book-open"></i> Knowledge Lookup</span>
+                            <span class="tool-tag"><i class="fa-solid fa-scale-balanced"></i> Unit Converter</span>
+                            <span class="tool-tag"><i class="fa-solid fa-font"></i> Text Utils</span>
+                            <span class="tool-tag"><i class="fa-solid fa-clock"></i> Timezone Clock</span>
+                            <span class="tool-tag"><i class="fa-brands fa-github"></i> GitHub Info</span>
+                            <span class="tool-tag"><i class="fa-solid fa-list-check"></i> To-Do Manager</span>
+                            <span class="tool-tag"><i class="fa-solid fa-square-root-variable"></i> Prime & Fibonacci</span>
+                            <span class="tool-tag"><i class="fa-solid fa-masks-theater"></i> Jokes & Trivia</span>
+                            <span class="tool-tag"><i class="fa-solid fa-database"></i> RAG Vector Search</span>
+                            <span class="tool-tag"><i class="fa-solid fa-network-wired"></i> ML Ensemble</span>
+                            <span class="tool-tag"><i class="fa-solid fa-brain"></i> Symbolic Logic</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <div class="chat-input-area">
+                <form id="chatForm" onsubmit="handleChatSubmit(event)">
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-wand-magic-sparkles input-icon"></i>
+                        <input type="text" id="userInput" placeholder="Ask OmniAgent anything (e.g. 'convert 100 USD to INR', 'weather in Ratnagiri', 'RAG: brief requirements')..." autocomplete="off">
+                        <button type="submit" id="sendBtn" class="btn-send">
+                            <span>Send</span>
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Right Panel: Thought Process & Reasoning Visualizer -->
+        <section class="inspector-section glass-card">
+            <div class="section-header">
+                <div class="header-title">
+                    <i class="fa-solid fa-brain"></i>
+                    <h2>Reasoning & Thought Process</h2>
+                </div>
+                <span id="execModeBadge" class="badge-info">Status: Ready</span>
+            </div>
+
+            <div class="inspector-body">
+                <!-- Live Reasoning Steps Visualizer -->
+                <div id="inspectorContent">
+                    <div class="empty-inspector">
+                        <i class="fa-solid fa-lightbulb empty-icon"></i>
+                        <h3>Agent Reasoning Visualizer</h3>
+                        <p>Send a message in the chat feed to view how OmniAgent analyzes your request, plans tool execution, and synthesizes answers step-by-step.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Tools Inventory Summary -->
+            <div class="tools-inventory">
+                <h3 id="inventoryTitle"><i class="fa-solid fa-cubes"></i> Integrated Tools (14)</h3>
+                <div class="tools-list-mini" id="toolsInventoryList">
+                    <!-- Populated dynamically by app.js -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- API Key Credentials Modal -->
+    <div id="keyModal" class="modal-overlay">
+        <div class="modal-card glass-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-key glow-text"></i> Configure Gemini API Key</h3>
+                <button class="modal-close" onclick="closeKeyModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Provide your Google Gemini API Key from <a href="https://aistudio.google.com" target="_blank" class="link-highlight">Google AI Studio</a>. Credentials are used locally during your session.</p>
+                
+                <div class="input-group">
+                    <label for="apiKeyInput">Gemini API Key:</label>
+                    <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off">
+                    <button type="button" class="btn-toggle-eye" onclick="toggleKeyVisibility()"><i id="eyeIcon" class="fa-solid fa-eye"></i></button>
+                </div>
+
+                <div class="key-info-box">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span><strong>Offline Smart Mode:</strong> If no API key is set, OmniAgent automatically uses the intelligent local Copilot knowledge engine to handle requests offline with 100% accuracy.</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeKeyModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveApiKey()">Save Credentials</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Direct Tool Sandbox Modal -->
+    <div id="sandboxModal" class="modal-overlay">
+        <div class="modal-card glass-card modal-large">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-flask-vial glow-text"></i> Direct Tool Execution Sandbox</h3>
+                <button class="modal-close" onclick="closeSandboxModal()">&times;</button>
+            </div>
+            <div class="modal-body sandbox-grid">
+                <div class="sandbox-sidebar">
+                    <label>Select Tool to Test:</label>
+                    <select id="sandboxToolSelect" onchange="onSandboxToolChange(this.value)">
+                        <!-- Populated by app.js -->
+                    </select>
+                    <div id="sandboxToolDesc" class="tool-desc-box"></div>
+                </div>
+
+                <div class="sandbox-editor">
+                    <label>Tool Input Arguments (JSON):</label>
+                    <textarea id="sandboxArgsInput" rows="6" placeholder='{"city_name": "Ratnagiri"}'></textarea>
+                    <button class="btn-primary btn-block" onclick="executeSandboxTool()">
+                        <i class="fa-solid fa-play"></i> Test Execution
+                    </button>
+
+                    <label class="mt-3">Execution Result:</label>
+                    <pre id="sandboxOutput" class="json-code-box">Click 'Test Execution' to see output...</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
